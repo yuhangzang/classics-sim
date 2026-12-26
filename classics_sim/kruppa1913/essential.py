@@ -124,6 +124,32 @@ def solve_essential_matrix_10(scene: RationalStereoScene) -> list[np.ndarray]:
     return solutions
 
 
+def poses(essential: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+    """The two pairs (R, t) with E = [t]R and R a rotation, up to the common sign of E and t.
+
+    For complex E, "rotation" means RᵀR = I and det R = 1. The two differ by a half turn about t.
+    """
+    # Work at unit scale before taking quadratic products. Only t carries the
+    # input scale in E = [t]R. Keep the bilinear transpose even for complex E.
+    r = np.asarray(essential)
+    if r.shape != (3, 3) or not np.isfinite(r).all():
+        raise ValueError("expected a finite 3 by 3 essential matrix")
+    r = r.astype(np.result_type(r.dtype, np.float64), copy=False)
+    scale = np.max(np.abs(r))
+    if scale == 0:
+        raise ValueError("the zero matrix has no pose")
+    r = r / scale
+    cof = np.array([np.cross(r[1], r[2]), np.cross(r[2], r[0]), np.cross(r[0], r[1])])
+    tt = np.trace(r @ r.T) / 2
+    if abs(tt) <= 1e-9 * np.vdot(r, r).real:
+        raise ValueError("translation is isotropic or too close to isotropic for stable decomposition")
+    outer = tt * np.eye(3) - r @ r.T
+    i = int(np.argmax(abs(np.diag(outer))))
+    t = outer[:, i] / np.sqrt(outer[i, i])
+    cross = np.array([[0, -t[2], t[1]], [t[2], 0, -t[0]], [-t[1], t[0], 0]])
+    return [((cof - cross @ r) / tt, scale * t), ((cof + cross @ r) / tt, -scale * t)]
+
+
 def cross_check_epipoles(
     scene: RationalStereoScene, sys: KruppaSystem
 ) -> dict[str, float | int]:
