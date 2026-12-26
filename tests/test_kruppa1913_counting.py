@@ -27,7 +27,6 @@ K, KP = symbols("k12 k13 k23 k1 k2 k3"), symbols("q12 q13 q23 q1 q2 q3")
 SCENES = pytest.mark.parametrize("scene", [default_scene(), second_scene()], ids=["first", "second"])
 
 
-@pytest.mark.claim("K6")
 def test_orders_at_a_b_and_c_are_at_least_kruppas_for_all_values():
     up = sigma(D, E, DP, EP, U)
     for eq, expected in ((eq6a, (3, 1, 1)), (eq6b, (1, 3, 1))):
@@ -35,7 +34,6 @@ def test_orders_at_a_b_and_c_are_at_least_kruppas_for_all_values():
         assert tuple(min(6 - m[i] for m in monoms) for i in range(3)) == expected
 
 
-@pytest.mark.claim("K6", "singular_member", "third_base_point")
 def test_orders_at_the_base_points_are_at_least_two_for_all_values():
     # (6a) and (6b) are quadratic in u', and u' = Σ(u) vanishes at d̄, ē and p̄.
     t = symbols("t")
@@ -51,7 +49,6 @@ def test_orders_at_the_base_points_are_at_least_two_for_all_values():
     assert any(point) and sigma(*numbers, point) == (0, 0, 0)
 
 
-@pytest.mark.claim("K7", "corner_c_form", "corner_c_equation")
 def test_the_sum_of_the_sextics_has_no_linear_term_at_c():
     # M belongs to the corner a, N to b and Q to c: each is A_ii of Eq. (1) after Φ.
     a = Matrix(3, 3, lambda i, j: symbols(f"a{min(i, j) + 1}{max(i, j) + 1}"))
@@ -67,7 +64,6 @@ def test_the_sum_of_the_sextics_has_no_linear_term_at_c():
     assert [expand(v) for v in sigma(D, E, DP, EP, (0, 0, U[2]))][:2] == [0, 0]
 
 
-@pytest.mark.claim("K10", "certify_general_count")
 @SCENES
 def test_no_bound_is_exceeded_and_ten_general_solutions_remain(scene):
     count = certify_general_count(build_kruppa_system(scene))
@@ -75,7 +71,6 @@ def test_no_bound_is_exceeded_and_ten_general_solutions_remain(scene):
                      "conic": 6, "solutions": 10}
 
 
-@pytest.mark.claim("K10", "certify_general_count")
 def test_the_count_does_not_depend_on_the_prime():
     system = build_kruppa_system(default_scene())
     assert certify_general_count(system, p=998244353) == certify_general_count(system)
@@ -94,7 +89,6 @@ def test_double_line_is_not_a_generic_conic():
         certify_general_count(s)
 
 
-@pytest.mark.claim("K10")
 def test_rational_equations_alone_admit_points_on_ab():
     # At x3 = x3' = 0 the two ratios (4) reduce to 1 and both conic
     # ratios to -1, yet the line ab cannot cut the pencil at its vertex.
@@ -105,7 +99,6 @@ def test_rational_equations_alone_admit_points_on_ab():
     assert phi(phi(x)) == phi(phi(xp)) == (0, 0, 0)
 
 
-@pytest.mark.claim("K11", "poses")
 @SCENES
 def test_each_epipole_pair_gives_two_orientations(scene):
     found = []
@@ -126,7 +119,6 @@ def test_each_epipole_pair_gives_two_orientations(scene):
     assert min(np.abs(r - true).max() for r in found) < 1e-9
 
 
-@pytest.mark.claim("K11", "poses")
 @pytest.mark.parametrize("scale", [1e-6, -1e-200, 1e200, 1e-100j, 3 - 4j])
 def test_poses_preserves_projective_scale(scale):
     scene = default_scene()

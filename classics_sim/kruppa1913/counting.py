@@ -1,4 +1,4 @@
-"""The lower bounds behind K10 and a rational witness for the open set in README.md."""
+"""Lower bounds and a rational witness certifying the generic count of ten solutions."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def _require(condition, message):
 
 
 def _residual(s: KruppaSystem) -> tuple[Poly, Poly, Poly, dict[str, int]]:
-    """K10 in the chart u = frame · (x, 1, z). All resultants eliminate z over QQ."""
+    """Exact resultant decomposition in the chart u = frame · (x, 1, z) over QQ."""
     _require(all((*s.d, *s.e, *s.dp, *s.ep)), "a point lies on a side of the triangle abc")
     chart = dict(zip(s.u, _FRAME * Matrix([_X, 1, _Z])))
 
@@ -100,7 +100,7 @@ def _residual(s: KruppaSystem) -> tuple[Poly, Poly, Poly, dict[str, int]]:
     _require(h.degree() == 10, "expected ten residual roots")
 
     # A nonzero resultant at x rules out vanishing at *any* point of A above x.
-    # The final factor excludes isotropic epipoles when constructing E (K9).
+    # The final factor excludes isotropic epipoles when constructing E.
     up = (s.U1p, s.U2p, s.U3p)
     m, n, c0 = conics(minors(s.H1.T * s.H1), s.u)
     sides = (*s.u, *bracket(s.d, s.u), *bracket(s.e, s.u), m, n, c0,
@@ -111,9 +111,9 @@ def _residual(s: KruppaSystem) -> tuple[Poly, Poly, Poly, dict[str, int]]:
 
 
 def certify_general_count(system: KruppaSystem, p: int | None = None) -> dict[str, int]:
-    """Check a witness for the open conditions of K10 over QQ.
+    """Check a witness for the generic open-set conditions over QQ.
 
-    If p is supplied, also compare with K8 modulo p. A failed check can mean a
+    If p is supplied, also compare with the modular resultant check modulo p. A failed check can mean a
     bad projection or bad reduction, even when the scene has ten solutions.
     """
     _, _, _, count = _residual(system)

@@ -24,7 +24,6 @@ K, KP = symbols("k12 k13 k23 k1 k2 k3"), symbols("q12 q13 q23 q1 q2 q3")
 SCENES = pytest.mark.parametrize("scene", [default_scene(), second_scene()], ids=["first", "second"])
 
 
-@pytest.mark.claim("K1", "minors", "tangent_form")
 def test_eq1_tangents_from_the_epipole():
     a = Matrix(3, 3, lambda i, j: symbols(f"a{min(i, j) + 1}{max(i, j) + 1}"))
     x, (y1, y2) = Matrix(symbols("x1:4")), symbols("y1 y2")
@@ -39,7 +38,6 @@ def test_eq1_tangents_from_the_epipole():
     assert expand(a11 * y1**2 + 2 * a12 * y1 * y2 + a22 * y2**2 - discriminant) == 0
 
 
-@pytest.mark.claim("K2", "eq4")
 def test_eq4_follows_from_eq3():
     a, b, x3, x3p = symbols("a b x3 x3p")
     x = (*symbols("x1 x2"), x3)
@@ -58,7 +56,6 @@ def test_eq4_follows_from_eq3():
     assert cancel(a22 * x[1] * b12 * xp[0] - b22 * xp[1] * a12 * x[0]) == 0
 
 
-@pytest.mark.claim("K2", "eq4", "eq4a", "eq4b")
 @SCENES
 def test_eq4_holds_at_the_true_epipoles(scene):
     s = build_kruppa_system(scene)
@@ -68,7 +65,6 @@ def test_eq4_holds_at_the_true_epipoles(scene):
     assert eq4a(k, kp, x, xp) == eq4b(k, kp, x, xp) == 0
 
 
-@pytest.mark.claim("K3", "phi", "eq6", "eq6a", "eq6b")
 def test_eq5_turns_eq4_into_eq6():
     # These are the common factors Kruppa says he divided out.
     x, xp = phi(U), phi(UP)
@@ -81,7 +77,6 @@ def test_eq5_turns_eq4_into_eq6():
     assert expand(eq4b(K, KP, x, xp) - factor_b * eq6b(K, KP, U, UP)) == 0
 
 
-@pytest.mark.claim("K3", "phi", "eq6")
 def test_eq4_and_eq6_differ_when_a_coordinate_is_zero():
     # The factor divided out above is zero here, so (4) holds and (6) does not.
     d, u, up = (1, 1, 1), (0, 1, 1), (1, 2, 1)
@@ -89,14 +84,12 @@ def test_eq4_and_eq6_differ_when_a_coordinate_is_zero():
     assert eq6(d, d, u, up) == -1
 
 
-@pytest.mark.claim("K4", "sigma")
 def test_eq7_solves_eq6():
     up = sigma(D, E, DP, EP, U)
     assert expand(eq6(D, DP, U, up)) == 0
     assert expand(eq6(E, EP, U, up)) == 0
 
 
-@pytest.mark.claim("K4", "sigma")
 def test_eq7_is_the_only_solution_unless_it_vanishes():
     # Both equations (6) are linear in u'. Σ is the cross product of their coefficients, so it is
     # zero exactly when the two equations are dependent.
@@ -109,7 +102,6 @@ def test_eq7_is_the_only_solution_unless_it_vanishes():
     assert [cancel(c) for c in sigma(D, E, DP, EP, d_bar)] == [0, 0, 0]
 
 
-@pytest.mark.claim("K5", "eq8")
 def test_eq8_is_eq7_on_the_side_u3():
     u1, u2, _ = U
     side = sigma(D, E, DP, EP, (u1, u2, 0))
@@ -125,7 +117,6 @@ def _order_at(f, u, point):
     return min(sum(m) for m in Poly(expand(f.as_expr().subs(sub, simultaneous=True)), x, y).monoms())
 
 
-@pytest.mark.claim("K6", "build_kruppa_system")
 @SCENES
 def test_orders_of_the_sextics_at_the_excluded_points(scene):
     s = build_kruppa_system(scene)
@@ -138,7 +129,6 @@ def test_orders_of_the_sextics_at_the_excluded_points(scene):
         assert s.A.as_expr().subs(dict(zip(s.u, point))) == 0
 
 
-@pytest.mark.claim("K7")
 def test_kruppas_argument_at_c_stops_at_one_curve():
     # He shows that c is a simple root of A on the side u2 = 0, which is right. So is the same
     # statement for B on u1 = 0. Neither says how the two curves meet each other.
@@ -150,7 +140,6 @@ def test_kruppas_argument_at_c_stops_at_one_curve():
         assert factor(diff(f.nth(1), KP[0]) + D[2] ** 2 * E[2] ** 2 * minor * twist) == 0
 
 
-@pytest.mark.claim("K9", "solve_essential_matrix_10")
 @SCENES
 def test_ten_modern_epipoles_are_not_excluded_points(scene):
     # Ten distinct common points outside the excluded set fill the residual degree of ten.

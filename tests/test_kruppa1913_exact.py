@@ -14,7 +14,6 @@ from classics_sim.kruppa1913 import (
 from classics_sim.kruppa1913.equations import conics, eq6, eq6a, eq6b, minors
 
 
-@pytest.mark.claim("K9")
 def test_kruppa_conics_are_gram_entries():
     u, v = symbols("u1:4"), symbols("v1:4")
     d, dp = symbols("d1:4"), symbols("p1:4")
@@ -38,7 +37,6 @@ def test_kruppa_conics_are_gram_entries():
     assert expand(product[1, 0] - eq6b(k, kp, u, v)) == 0
 
 
-@pytest.mark.claim("K9", "certify_essential_matrices")
 @pytest.mark.parametrize("scene", [default_scene(), second_scene()], ids=["first", "second"])
 def test_exact_essential_matrices_from_intersections(scene):
     h, e = certify_essential_matrices(build_kruppa_system(scene))

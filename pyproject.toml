@@ -23,4 +23,3 @@ include = ["classics_sim*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers"
-markers = ["claim(row, *functions): the row of the comparison table that a test supports, and the functions it checks"]

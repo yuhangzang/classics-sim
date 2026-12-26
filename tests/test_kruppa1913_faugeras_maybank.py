@@ -1,6 +1,5 @@
 """Recompute the decic on pp. 20–21 of Faugeras and Maybank, INRIA RR-1157 (1990)."""
 
-import pytest
 from sympy import Matrix, Poly, Rational, diag, sign, symbols
 
 from classics_sim.kruppa1913 import third_base_point
@@ -15,7 +14,6 @@ def _frame(points):
     return h.inv() * d, h.inv() * e, minors(h.T * h)
 
 
-@pytest.mark.claim("K8")
 def test_faugeras_maybank_table_1():
     d, e, k = _frame([(1000, 2000, 1000), (1414, -1414, 1414), (-1732, 0, 1732),
                       (2000, 1000, 3000), (-1000, -1000, 2000)])
