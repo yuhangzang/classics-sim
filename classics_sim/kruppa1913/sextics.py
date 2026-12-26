@@ -7,28 +7,8 @@ from dataclasses import dataclass
 import sympy as sp
 from sympy import Matrix, Poly, Rational, expand, resultant, symbols
 
+from .equations import conics, eq6a, eq6b, minors, sigma
 from .scene import RationalStereoScene
-
-
-def _deltas(M: Matrix) -> tuple[sp.Expr, ...]:
-    a11, a12, a13 = M[0, 0], M[0, 1], M[0, 2]
-    a22, a23, a33 = M[1, 1], M[1, 2], M[2, 2]
-    d12 = a11 * a22 - a12**2
-    d13 = a11 * a33 - a13**2
-    d23 = a22 * a33 - a23**2
-    d1 = a11 * a23 - a13 * a12
-    d2 = a22 * a13 - a12 * a23
-    d3 = a33 * a12 - a23 * a13
-    return d12, d13, d23, d1, d2, d3
-
-
-def _bracket(v: Matrix, u: tuple[sp.Symbol, sp.Symbol, sp.Symbol]) -> tuple[sp.Expr, sp.Expr, sp.Expr]:
-    """Kruppa’s bracket from the footnote to Eq. (7)."""
-    return (
-        v[1] * u[1] - v[2] * u[2],
-        v[2] * u[2] - v[0] * u[0],
-        v[0] * u[0] - v[1] * u[1],
-    )
 
 
 def prove_universal_tangency_at_c() -> dict[str, sp.Expr]:
@@ -36,31 +16,15 @@ def prove_universal_tangency_at_c() -> dict[str, sp.Expr]:
     implies multiplicity at least two, with equality requiring a second-order check.
     """
     u1, u2, u3 = symbols("u1 u2 u3")
-    d12, d13, d23, d1, d2, d3 = symbols("d12 d13 d23 d1 d2 d3")
-    d12p, d13p, d23p, d1p, d2p, d3p = symbols("d12p d13p d23p d1p d2p d3p")
-    dx, dy, dz = symbols("dx dy dz")
-    ex, ey, ez = symbols("ex ey ez")
-    dxp, dyp, dzp = symbols("dxp dyp dzp")
-    exp_, eyp, ezp = symbols("exp_ eyp ezp")
+    u = (u1, u2, u3)
+    k = symbols("d12 d13 d23 d1 d2 d3")
+    kp = symbols("d12p d13p d23p d1p d2p d3p")
+    d, e = symbols("dx dy dz"), symbols("ex ey ez")
+    dp, ep = symbols("dxp dyp dzp"), symbols("exp_ eyp ezp")
 
-    du1, du2, du3 = dy * u2 - dz * u3, dz * u3 - dx * u1, dx * u1 - dy * u2
-    eu1, eu2, eu3 = ey * u2 - ez * u3, ez * u3 - ex * u1, ex * u1 - ey * u2
-
-    # Kruppa, Eq. (7).
-    U1p = dyp * ezp * du2 * eu3 - dzp * eyp * du3 * eu2
-    U2p = dzp * exp_ * du3 * eu1 - dxp * ezp * du1 * eu3
-    U3p = dxp * eyp * du1 * eu2 - dyp * exp_ * du2 * eu1
-
-    # Kruppa, Eqs. (6a) and (6b).
-    M = d12 * u3**2 + d13 * u2**2 + 2 * d1 * u2 * u3
-    N = d12 * u3**2 + d23 * u1**2 + 2 * d2 * u1 * u3
-    C = d12 * u3**2 + d1 * u2 * u3 + d2 * u1 * u3 - d3 * u1 * u2
-    Mp = d12p * U3p**2 + d13p * U2p**2 + 2 * d1p * U2p * U3p
-    Np = d12p * U3p**2 + d23p * U1p**2 + 2 * d2p * U1p * U3p
-    Cp = d12p * U3p**2 + d1p * U2p * U3p + d2p * U1p * U3p - d3p * U1p * U2p
-
-    A_aff = (M * Cp - Mp * C).subs(u3, 1)
-    B_aff = (N * Cp - Np * C).subs(u3, 1)
+    up = sigma(d, e, dp, ep, u)
+    A_aff = eq6a(k, kp, u, up).subs(u3, 1)
+    B_aff = eq6b(k, kp, u, up).subs(u3, 1)
 
     origin = {u1: 0, u2: 0}
     res = {
@@ -141,38 +105,22 @@ def build_kruppa_system(scene: RationalStereoScene) -> KruppaSystem:
     dp, ep = H2_inv * p2[3], H2_inv * p2[4]
 
     # Image of absolute conic x^T x = 0 under y = H^{-1} x is y^T (H^T H) y = 0
-    I1 = H1.T * H1
-    I2 = H2.T * H2
-    d12, d13, d23, d1, d2, d3 = _deltas(I1)
-    d12p, d13p, d23p, d1p, d2p, d3p = _deltas(I2)
+    k, kp = minors(H1.T * H1), minors(H2.T * H2)
 
     o1 = H1_inv * scene.epipole_1_cam
     o2 = H2_inv * scene.epipole_2_cam
     u_true = Matrix([1 / o1[0], 1 / o1[1], 1 / o1[2]])
     up_true = Matrix([1 / o2[0], 1 / o2[1], 1 / o2[2]])
 
-    u1, u2, u3 = symbols("u1 u2 u3")
-    du1, du2, du3 = _bracket(d, (u1, u2, u3))
-    eu1, eu2, eu3 = _bracket(e, (u1, u2, u3))
-
-    U1p = expand(dp[1] * ep[2] * du2 * eu3 - dp[2] * ep[1] * du3 * eu2)
-    U2p = expand(dp[2] * ep[0] * du3 * eu1 - dp[0] * ep[2] * du1 * eu3)
-    U3p = expand(dp[0] * ep[1] * du1 * eu2 - dp[1] * ep[0] * du2 * eu1)
-
-    M = d12 * u3**2 + d13 * u2**2 + 2 * d1 * u2 * u3
-    N = d12 * u3**2 + d23 * u1**2 + 2 * d2 * u1 * u3
-    C = d12 * u3**2 + d1 * u2 * u3 + d2 * u1 * u3 - d3 * u1 * u2
-
-    Mp = d12p * U3p**2 + d13p * U2p**2 + 2 * d1p * U2p * U3p
-    Np = d12p * U3p**2 + d23p * U1p**2 + 2 * d2p * U1p * U3p
-    Cp = d12p * U3p**2 + d1p * U2p * U3p + d2p * U1p * U3p - d3p * U1p * U2p
-
-    A = Poly(expand(M * Cp - Mp * C), u1, u2, u3, domain="QQ").clear_denoms()[1]
-    B = Poly(expand(N * Cp - Np * C), u1, u2, u3, domain="QQ").clear_denoms()[1]
+    u = symbols("u1 u2 u3")
+    U1p, U2p, U3p = up = tuple(expand(c) for c in sigma(d, e, dp, ep, u))
+    C, Cp = conics(k, u)[2], conics(kp, up)[2]
+    A = Poly(expand(eq6a(k, kp, u, up)), *u, domain="QQ").clear_denoms()[1]
+    B = Poly(expand(eq6b(k, kp, u, up)), *u, domain="QQ").clear_denoms()[1]
 
     return KruppaSystem(
         scene=scene,
-        u=(u1, u2, u3),
+        u=u,
         H1=H1,
         H2=H2,
         d=d,

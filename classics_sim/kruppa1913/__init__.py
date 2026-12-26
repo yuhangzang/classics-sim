@@ -1,4 +1,4 @@
-from .scene import RationalStereoScene, cayley_rotation, default_scene
+from .scene import RationalStereoScene, cayley_rotation, default_scene, second_scene
 from .sextics import (
     KruppaSystem,
     build_kruppa_system,
@@ -11,6 +11,7 @@ __all__ = [
     "RationalStereoScene",
     "cayley_rotation",
     "default_scene",
+    "second_scene",
     "KruppaSystem",
     "build_kruppa_system",
     "prove_universal_tangency_at_c",

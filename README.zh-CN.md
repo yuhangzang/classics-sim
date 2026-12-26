@@ -21,7 +21,7 @@
 
 我们将独立五点求解器给出的极点代回两个方程，计算残差，做单向数值核验。
 
-[实现源码](classics_sim/kruppa1913/) · [测试](tests/test_kruppa1913.py) · [原著中译](https://yuhangzang.github.io/zh/translations/kruppa-1913/) · [中文解读](https://yuhangzang.github.io/zh/translations/simulations/kruppa-1913/) · [英文解读](https://yuhangzang.github.io/translations/simulations/kruppa-1913/)
+[逐式对照](classics_sim/kruppa1913/README.zh-CN.md) · [实现源码](classics_sim/kruppa1913/) · [测试](tests/) · [原著中译](https://yuhangzang.github.io/zh/translations/kruppa-1913/) · [中文解读](https://yuhangzang.github.io/zh/translations/simulations/kruppa-1913/) · [英文解读](https://yuhangzang.github.io/translations/simulations/kruppa-1913/)
 
 ## 快速开始
 

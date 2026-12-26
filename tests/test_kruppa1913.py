@@ -1,19 +1,20 @@
 from dataclasses import replace
 
-from sympy import Matrix, Poly, Rational, eye
+import pytest
+from sympy import Matrix, Poly, eye
 
 from classics_sim.kruppa1913 import (
-    RationalStereoScene,
     build_kruppa_system,
-    cayley_rotation,
     cross_check_epipoles,
     default_scene,
     prove_universal_tangency_at_c,
+    second_scene,
     verify_bijection_with_kruppa,
     verify_resultant_decomposition_mod_p,
 )
 
 
+@pytest.mark.claim("K7", "prove_universal_tangency_at_c")
 def test_layer1_universal_tangency_at_c():
     res = prove_universal_tangency_at_c()
     assert res["A_at_c"] == 0
@@ -28,6 +29,7 @@ def test_default_cayley_direction():
     assert (eye(3) - S) * default_scene().R == eye(3) + S
 
 
+@pytest.mark.claim("K9")
 def test_layer2_exact_rational_ground_truth():
     scene = default_scene()
     sys = build_kruppa_system(scene)
@@ -42,6 +44,7 @@ def test_layer2_exact_rational_ground_truth():
     assert valA == 0 and valB == 0
 
 
+@pytest.mark.claim("K7")
 def test_tangency_requires_a_nonzero_quadratic_difference():
     sys = build_kruppa_system(default_scene())
     x, y, z = sys.u
@@ -53,22 +56,9 @@ def test_tangency_requires_a_nonzero_quadratic_difference():
     assert not replace(sys, A=a, B=singular).has_simple_tangency_at_c()
 
 
+@pytest.mark.claim("K8", "verify_resultant_decomposition_mod_p")
 def test_layer3_exact_bezout_36_equals_26_plus_10():
-    scenes = [
-        default_scene(),
-        RationalStereoScene(
-            R=cayley_rotation([Rational(-1, 3), Rational(1, 4), Rational(2, 5)]),
-            t=Matrix([Rational(-2), Rational(1), Rational(3)]),
-            points_3d=(
-                Matrix([Rational(0), Rational(1), Rational(4)]),
-                Matrix([Rational(2), Rational(-1), Rational(5)]),
-                Matrix([Rational(-1), Rational(-2), Rational(6)]),
-                Matrix([Rational(1), Rational(2), Rational(7)]),
-                Matrix([Rational(-2), Rational(1), Rational(8)]),
-            ),
-        ),
-    ]
-    for scene in scenes:
+    for scene in (default_scene(), second_scene()):
         sys = build_kruppa_system(scene)
         assert sys.has_simple_tangency_at_c()
         tally = verify_resultant_decomposition_mod_p(sys, p=1000003)
@@ -85,6 +75,7 @@ def test_layer3_exact_bezout_36_equals_26_plus_10():
         assert tally["u_true_found"] == 1
 
 
+@pytest.mark.claim("K9")
 def test_layer4_numerical_epipole_substitution():
     scene = default_scene()
     sys = build_kruppa_system(scene)
