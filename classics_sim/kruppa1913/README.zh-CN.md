@@ -27,7 +27,7 @@
 | K8 | [36 − 25 = 11](https://yuhangzang.github.io/zh/translations/kruppa-1913/intersections/) | 36 个交点里有 25 个不是解，剩下 11 个。 | `verify_resultant_decomposition_mod_p` | `test_layer3_exact_bezout_36_equals_26_plus_10` | **更正原文。** 应为 36 − 26 = 10。用两个算例，在一个素数模下算出。 |
 | K9 | [余下的点](https://yuhangzang.github.io/zh/translations/kruppa-1913/intersections/) | 剩下的交点就是所求的核点。 | `solve_essential_matrix_10` | `test_ten_modern_epipoles_are_not_excluded_points`, `test_layer4_numerical_epipole_substitution`, `test_layer2_exact_rational_ground_truth` | 数值检验，两个算例。独立求解器给出十个互不相同的核点，都在两条曲线上，也都不是被剔除的点。 |
 
-K1–K5 的测试证明的是多项式恒等式，对符号的一切取值成立。要让它们具有原文所说的几何意义，还须满足最后一列的条件。克鲁帕只说讨论一般情形，没有逐条列出这些条件。
+K1–K5 的测试证明的是多项式恒等式，对符号的一切取值成立。要让它们具有原文所说的几何意义，还须满足最后一列的条件。K2、K3 的条件包含在克鲁帕所说的“一般情形”里，即方程的任何一边都不为零、不为无穷大，也不是不定式。K1、K4、K5 的条件是这里另加的。
 
 K6、K8、K9 只在两个算例中检验过。
 
