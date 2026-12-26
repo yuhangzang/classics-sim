@@ -64,3 +64,17 @@ def default_scene() -> RationalStereoScene:
         Matrix([Rational(2), Rational(1), Rational(7)]),
     )
     return RationalStereoScene(R=R, t=t, points_3d=Xs)
+
+
+def second_scene() -> RationalStereoScene:
+    return RationalStereoScene(
+        R=cayley_rotation([Rational(-1, 3), Rational(1, 4), Rational(2, 5)]),
+        t=Matrix([Rational(-2), Rational(1), Rational(3)]),
+        points_3d=(
+            Matrix([Rational(0), Rational(1), Rational(4)]),
+            Matrix([Rational(2), Rational(-1), Rational(5)]),
+            Matrix([Rational(-1), Rational(-2), Rational(6)]),
+            Matrix([Rational(1), Rational(2), Rational(7)]),
+            Matrix([Rational(-2), Rational(1), Rational(8)]),
+        ),
+    )

@@ -21,7 +21,7 @@ Given five pairs of matching points in two calibrated images, what rotation and 
 
 As a one-way numerical check, we substitute epipoles from an independent five-point solver into both equations and measure the residuals.
 
-[Implementation](classics_sim/kruppa1913/) · [Tests](tests/test_kruppa1913.py) · [Chinese translation](https://yuhangzang.github.io/zh/translations/kruppa-1913/) · [English write-up](https://yuhangzang.github.io/translations/simulations/kruppa-1913/) · [Chinese write-up](https://yuhangzang.github.io/zh/translations/simulations/kruppa-1913/)
+[Equation-by-equation comparison](classics_sim/kruppa1913/README.md) · [Implementation](classics_sim/kruppa1913/) · [Tests](tests/) · [Chinese translation](https://yuhangzang.github.io/zh/translations/kruppa-1913/) · [English write-up](https://yuhangzang.github.io/translations/simulations/kruppa-1913/) · [Chinese write-up](https://yuhangzang.github.io/zh/translations/simulations/kruppa-1913/)
 
 ## Quick Start
 
