@@ -10,11 +10,16 @@
 
 Python reconstructions of mathematical procedures from historical texts.
 
-## S001 · Erwin Kruppa (1913)
+## S001 · Kruppa’s Five-Point Equations for Relative Orientation
 
-Kruppa counted eleven solutions to the five-point relative orientation problem for calibrated cameras. In the worked examples, two sextics share a tangent at an intersection he discarded. An exact second-order check shows that this intersection counts twice, leaving degree ten.
+Erwin Kruppa (1913) · *Zur Ermittlung eines Objektes aus zwei Perspektiven mit innerer Orientierung*
 
-An independent five-point solver provides a one-way numerical check. We substitute its epipoles into Kruppa’s sextics and measure the residuals.
+Given five pairs of matching points in two calibrated images, what rotation and translation direction relate the cameras? Kruppa reduced the problem to solving two homogeneous equations of degree six, $A(u)=0$ and $B(u)=0$.
+
+- **Bézout’s theorem and the intersection count.** Two plane sextics with no common component meet $6 \times 6 = 36$ times in the complex projective plane, counting multiplicity. Kruppa subtracted 25 and obtained 11.
+- **Exact multiplicity at the point of tangency.** In the worked examples, the quadratic terms show that the intersection at $c=(0:0:1)$ has multiplicity exactly two. Kruppa counted it only once. Counting it twice leaves a residual degree of $36 - 26 = 10$.
+
+As a one-way numerical check, we substitute epipoles from an independent five-point solver into both equations and measure the residuals.
 
 [Implementation](classics_sim/kruppa1913/) · [Tests](tests/test_kruppa1913.py) · [Chinese translation](https://yuhangzang.github.io/zh/translations/kruppa-1913/) · [English write-up](https://yuhangzang.github.io/translations/simulations/kruppa-1913/) · [Chinese write-up](https://yuhangzang.github.io/zh/translations/simulations/kruppa-1913/)
 
