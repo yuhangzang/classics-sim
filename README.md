@@ -1,6 +1,10 @@
 <h1 align="center">Executable Classics</h1>
 
 <p align="center">
+  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
   <img src="assets/cover.svg" alt="Executable Classics" width="480">
 </p>
 
@@ -12,7 +16,7 @@ Kruppa counted eleven solutions to the five-point relative orientation problem f
 
 An independent five-point solver provides a one-way numerical check. We substitute its epipoles into Kruppa’s sextics and measure the residuals.
 
-[Implementation](classics_sim/kruppa1913/) · [Tests](tests/test_kruppa1913.py) · [原著中译](https://yuhangzang.github.io/zh/translations/kruppa-1913/) · [English write-up](https://yuhangzang.github.io/translations/simulations/kruppa-1913/) · [中文解读](https://yuhangzang.github.io/zh/translations/simulations/kruppa-1913/)
+[Implementation](classics_sim/kruppa1913/) · [Tests](tests/test_kruppa1913.py) · [Chinese translation](https://yuhangzang.github.io/zh/translations/kruppa-1913/) · [English write-up](https://yuhangzang.github.io/translations/simulations/kruppa-1913/) · [Chinese write-up](https://yuhangzang.github.io/zh/translations/simulations/kruppa-1913/)
 
 ## Quick Start
 
