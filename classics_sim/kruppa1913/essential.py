@@ -1,7 +1,3 @@
-"""Independent modern 5-point essential-matrix solver (Demazure 1988 / Nistér 2004)
-and numerical substitution into Kruppa's 1913 sextics A = 0, B = 0.
-"""
-
 from __future__ import annotations
 
 import numpy as np
@@ -12,14 +8,12 @@ from .sextics import KruppaSystem
 
 
 def _five_point_nullspace(scene: RationalStereoScene) -> np.ndarray:
-    """Compute the 4D nullspace basis E1, E2, E3, E4 of the five epipolar equations x2^T E x1 = 0."""
     rows = []
     for x1, x2 in zip(scene.rays_1, scene.rays_2):
         v1 = np.array([float(x1[0]), float(x1[1]), float(x1[2])], dtype=np.float64)
         v2 = np.array([float(x2[0]), float(x2[1]), float(x2[2])], dtype=np.float64)
-        # x2^T E x1 = sum_{i,j} x2_i x1_j E_{ij}
         rows.append(np.kron(v2, v1))
-    M = np.vstack(rows)  # 5 x 9
+    M = np.vstack(rows)
     _, _, Vt = np.linalg.svd(M)
     basis = Vt[5:].reshape(4, 3, 3)
     return basis
@@ -42,16 +36,8 @@ def _poly_add(p: dict[tuple[int, int, int], float], q: dict[tuple[int, int, int]
 
 
 def solve_essential_matrix_10(scene: RationalStereoScene) -> list[np.ndarray]:
-    """Solve the modern Demazure/Nistér five-point system:
-        x2_i^T E x1_i = 0  (i = 1..5),
-        det(E) = 0,
-        2 E E^T E - tr(E E^T) E = 0,
-    returning all 10 complex essential matrices (normalized to unit Frobenius norm).
-    Uses the classic 10x20 Macaulay elimination -> 10x10 action matrix on monomials in (x, y, z)
-    with E = x E1 + y E2 + z E3 + E4.
-    """
+    """Return complex solutions of the Demazure cubics for a generic calibrated five-point scene."""
     X, Y, Z, W = _five_point_nullspace(scene)
-    # Build 3x3 matrix of linear polynomials in (x, y, z)
     E = [
         [
             {(1, 0, 0): X[i, j], (0, 1, 0): Y[i, j], (0, 0, 1): Z[i, j], (0, 0, 0): W[i, j]}
@@ -60,7 +46,6 @@ def solve_essential_matrix_10(scene: RationalStereoScene) -> list[np.ndarray]:
         for i in range(3)
     ]
 
-    # EET[i][j] = sum_k E[i][k] * E[j][k]
     EET = [[{} for _ in range(3)] for _ in range(3)]
     for i in range(3):
         for j in range(3):
@@ -71,7 +56,6 @@ def solve_essential_matrix_10(scene: RationalStereoScene) -> list[np.ndarray]:
 
     tr = _poly_add(_poly_add(EET[0][0], EET[1][1]), EET[2][2])
 
-    # 9 trace-constraint cubics: 2 E E^T E - tr(E E^T) E = 0
     eqs: list[dict[tuple[int, int, int], float]] = []
     for i in range(3):
         for j in range(3):
@@ -81,7 +65,6 @@ def solve_essential_matrix_10(scene: RationalStereoScene) -> list[np.ndarray]:
             acc = _poly_add(acc, _poly_mult_3(tr, E[i][j]), -1.0)
             eqs.append(acc)
 
-    # 10th cubic: det(E) = 0
     def det3(M):
         t1 = _poly_mult_3(M[0][0], _poly_add(_poly_mult_3(M[1][1], M[2][2]), _poly_mult_3(M[1][2], M[2][1]), -1.0))
         t2 = _poly_mult_3(M[0][1], _poly_add(_poly_mult_3(M[1][0], M[2][2]), _poly_mult_3(M[1][2], M[2][0]), -1.0))
@@ -90,8 +73,6 @@ def solve_essential_matrix_10(scene: RationalStereoScene) -> list[np.ndarray]:
 
     eqs.append(det3(E))
 
-    # All 20 monomials of degree <= 3 ordered as:
-    # 10 eliminated degree-3 monomials first, then 10 basis monomials (degree <= 2)
     elim_mons = [
         (3, 0, 0), (2, 1, 0), (1, 2, 0), (0, 3, 0),
         (2, 0, 1), (1, 1, 1), (0, 2, 1),
@@ -108,12 +89,8 @@ def solve_essential_matrix_10(scene: RationalStereoScene) -> list[np.ndarray]:
         for c, mon in enumerate(all_mons):
             A_mat[r, c] = eq.get(mon, 0.0)
 
-    # Express the 10 degree-3 monomials in terms of the 10 basis monomials:
-    # A_elim * m_elim + A_basis * m_basis = 0 => m_elim = -A_elim^{-1} A_basis * m_basis
     M_reduce = -np.linalg.solve(A_mat[:, :10], A_mat[:, 10:])
 
-    # Action matrix for multiplication by z on basis_mons:
-    # z * basis_mons[i] is either in basis_mons or in elim_mons!
     basis_idx = {m: i for i, m in enumerate(basis_mons)}
     elim_idx = {m: i for i, m in enumerate(elim_mons)}
     Mz = np.zeros((10, 10), dtype=np.float64)
@@ -124,18 +101,16 @@ def solve_essential_matrix_10(scene: RationalStereoScene) -> list[np.ndarray]:
         else:
             Mz[i, :] = M_reduce[elim_idx[zm], :]
 
-    # Eigenvectors of Mz^T? Wait: Mz * m_basis = z * m_basis!
-    # So right eigenvectors of Mz give the evaluated basis vector m_basis at each of the 10 solutions!
+    # Rows encode multiplication by z, so evaluation gives a right eigenvector.
     eigvals, eigvecs = np.linalg.eig(Mz)
     solutions: list[np.ndarray] = []
     for k in range(10):
         v = eigvecs[:, k]
-        # Normalize so constant monomial (0,0,0) = index 9 equals 1
         v = v / v[9]
         xv, yv, zv = v[6], v[7], v[8]
         Ek = xv * X + yv * Y + zv * Z + W
         Ek = Ek / np.linalg.norm(Ek)
-        # Verify Demazure constraints numerically (explicit 3x3 det avoids LU warning on singular rank-2 E)
+        # Expanding the determinant avoids LU warnings on rank-two matrices.
         EETk = Ek @ Ek.T
         res_tr = np.linalg.norm(2 * EETk @ Ek - np.trace(EETk) * Ek)
         det_ek = (
@@ -152,11 +127,7 @@ def solve_essential_matrix_10(scene: RationalStereoScene) -> list[np.ndarray]:
 def cross_check_epipoles(
     scene: RationalStereoScene, sys: KruppaSystem
 ) -> dict[str, float | int]:
-    """Report sextic residuals, projective separation and error against the known pose.
-
-    This one-way numerical check neither enumerates Kruppa's residual intersections
-    nor rules out extraneous intersections.
-    """
+    """Substitute modern solutions into the sextics. This cannot establish a bijection."""
     Es = solve_essential_matrix_10(scene)
     H1_inv = np.array(sys.H1.inv().tolist(), dtype=np.complex128)
     u1, u2, u3 = sys.u
@@ -170,8 +141,6 @@ def cross_check_epipoles(
     B_scale = float(max(abs(c) for c in sys.B.coeffs()))
 
     for Ek in Es:
-        # Right null vector of Ek gives view-1 camera epipole: Ek @ e1 = 0
-        # Use complex SVD: for complex matrix Ek, Vt[-1].conj() is the right null vector!
         _, _, Vh = np.linalg.svd(Ek)
         e1_cam = Vh[-1].conj()
         o1 = H1_inv @ e1_cam
@@ -187,7 +156,6 @@ def cross_check_epipoles(
         max_A_rel = max(max_A_rel, valA)
         max_B_rel = max(max_B_rel, valB)
 
-    # Check all 10 projective points are pairwise distinct
     min_pair_dist = min(
         np.linalg.norm(
             np.cross(epipoles_u[i], epipoles_u[j])
@@ -196,7 +164,6 @@ def cross_check_epipoles(
         for j in range(i + 1, 10)
     )
 
-    # Check ground-truth epipole matches one of the 10
     u_true_np = np.array([complex(sys.u_true[0]), complex(sys.u_true[1]), complex(sys.u_true[2])])
     u_true_np = u_true_np / np.linalg.norm(u_true_np)
     gt_dist = min(float(np.linalg.norm(np.cross(u_true_np, pt))) for pt in epipoles_u)
@@ -210,5 +177,4 @@ def cross_check_epipoles(
     }
 
 
-# Compatibility for callers of the original numerical report.
 verify_bijection_with_kruppa = cross_check_epipoles

@@ -1,10 +1,4 @@
-"""Exact symbolic reproduction of Kruppa (1913) Equations (1)-(9) over Q and GF(p).
-
-Reference:
-    Erwin Kruppa (1913), "Zur Ermittlung eines Objektes aus zwei Perspektiven mit
-    innerer Orientierung", Sitzungsberichte der Kaiserlichen Akademie der Wissenschaften
-    in Wien, Abt. IIa, 122, pp. 1939-1948.
-"""
+"""Kruppa (1913), Zur Ermittlung eines Objektes aus zwei Perspektiven mit innerer Orientierung, Eqs. (1)–(9)."""
 
 from __future__ import annotations
 
@@ -17,7 +11,6 @@ from .scene import RationalStereoScene
 
 
 def _deltas(M: Matrix) -> tuple[sp.Expr, ...]:
-    """Compute Kruppa's conic invariants delta_12, delta_13, delta_23, delta_1, delta_2, delta_3."""
     a11, a12, a13 = M[0, 0], M[0, 1], M[0, 2]
     a22, a23, a33 = M[1, 1], M[1, 2], M[2, 2]
     d12 = a11 * a22 - a12**2
@@ -30,7 +23,7 @@ def _deltas(M: Matrix) -> tuple[sp.Expr, ...]:
 
 
 def _bracket(v: Matrix, u: tuple[sp.Symbol, sp.Symbol, sp.Symbol]) -> tuple[sp.Expr, sp.Expr, sp.Expr]:
-    """Kruppa's Eq. (7) footnote bracket: [vu]_1 = v2 u2 - v3 u3 (cyclic)."""
+    """Kruppa’s bracket from the footnote to Eq. (7)."""
     return (
         v[1] * u[1] - v[2] * u[2],
         v[2] * u[2] - v[0] * u[0],
@@ -39,11 +32,8 @@ def _bracket(v: Matrix, u: tuple[sp.Symbol, sp.Symbol, sp.Symbol]) -> tuple[sp.E
 
 
 def prove_universal_tangency_at_c() -> dict[str, sp.Expr]:
-    """Symbolically prove that for ALL parameters, Kruppa's sextics A and B satisfy
-    A(c) = B(c) = 0 and grad A(c) + grad B(c) = 0 at c = (0, 0, 1).
-
-    For the unscaled equations this is a first-order identity. At an isolated
-    intersection of smooth branches it gives multiplicity at least two.
+    """The unscaled gradients cancel at c. For smooth isolated branches this
+    implies multiplicity at least two, with equality requiring a second-order check.
     """
     u1, u2, u3 = symbols("u1 u2 u3")
     d12, d13, d23, d1, d2, d3 = symbols("d12 d13 d23 d1 d2 d3")
@@ -56,12 +46,12 @@ def prove_universal_tangency_at_c() -> dict[str, sp.Expr]:
     du1, du2, du3 = dy * u2 - dz * u3, dz * u3 - dx * u1, dx * u1 - dy * u2
     eu1, eu2, eu3 = ey * u2 - ez * u3, ez * u3 - ex * u1, ex * u1 - ey * u2
 
-    # Eq. (7): quadratic birational map Sigma(u) -> u'
+    # Kruppa, Eq. (7).
     U1p = dyp * ezp * du2 * eu3 - dzp * eyp * du3 * eu2
     U2p = dzp * exp_ * du3 * eu1 - dxp * ezp * du1 * eu3
     U3p = dxp * eyp * du1 * eu2 - dyp * exp_ * du2 * eu1
 
-    # Eqs. (6a), (6b): A = M C' - M' C, B = N C' - N' C
+    # Kruppa, Eqs. (6a) and (6b).
     M = d12 * u3**2 + d13 * u2**2 + 2 * d1 * u2 * u3
     N = d12 * u3**2 + d23 * u1**2 + 2 * d2 * u1 * u3
     C = d12 * u3**2 + d1 * u2 * u3 + d2 * u1 * u3 - d3 * u1 * u2
@@ -85,8 +75,6 @@ def prove_universal_tangency_at_c() -> dict[str, sp.Expr]:
 
 @dataclass
 class KruppaSystem:
-    """Exact Kruppa (1913) sextic system A(u) = 0, B(u) = 0 for a rational stereo scene."""
-
     scene: RationalStereoScene
     u: tuple[sp.Symbol, sp.Symbol, sp.Symbol]
     H1: Matrix
@@ -106,26 +94,21 @@ class KruppaSystem:
     up_true: Matrix
 
     def cremona_to_cam1_epipole(self, u_pt: Matrix) -> Matrix:
-        """Invert Cremona Phi_1 (Eq. 5) and projective basis H1 to get view-1 camera epipole."""
+        """Invert the Cremona map (Eq. 5) and undo the projective change of basis."""
         x = Matrix([u_pt[1] * u_pt[2], u_pt[2] * u_pt[0], u_pt[0] * u_pt[1]])
         return self.H1 * x
 
     def eval_sigma(self, u_pt: Matrix) -> Matrix:
-        """Evaluate Kruppa's quadratic birational map Sigma (Eq. 7) at u_pt."""
         sub = {self.u[0]: u_pt[0], self.u[1]: u_pt[1], self.u[2]: u_pt[2]}
         return Matrix([self.U1p.subs(sub), self.U2p.subs(sub), self.U3p.subs(sub)])
 
     def eval_sextics(self, u_pt: Matrix) -> tuple[sp.Expr, sp.Expr]:
-        """Evaluate exact sextics A and B at u_pt."""
         sub = {self.u[0]: u_pt[0], self.u[1]: u_pt[1], self.u[2]: u_pt[2]}
         return self.A.as_expr().subs(sub), self.B.as_expr().subs(sub)
 
     def has_simple_tangency_at_c(self) -> bool:
-        """Check for two smooth branches with intersection multiplicity exactly two.
-
-        In the chart u3=1, cancel the proportional linear terms, then test the
-        quadratic term on the common tangent. This works even when clearing
-        denominators has scaled the two sextics by different factors.
+        """Independent denominator clearing rescales the gradients. Cancel the
+        linear terms before testing the quadratic difference on the common tangent.
         """
         x, y, z = self.u
         a, b = (Poly(f.as_expr().subs(z, 1), x, y) for f in (self.A, self.B))
@@ -135,7 +118,6 @@ class KruppaSystem:
         bx, by = b.coeff_monomial(x), b.coeff_monomial(y)
         if not (ax or ay) or not (bx or by) or ax * by != ay * bx:
             return False
-        # Use a nonzero component of each gradient as its scale.
         diff = bx * a - ax * b if ax else by * a - ay * b
         return (
             ay**2 * diff.coeff_monomial(x**2)
@@ -145,7 +127,6 @@ class KruppaSystem:
 
 
 def build_kruppa_system(scene: RationalStereoScene) -> KruppaSystem:
-    """Construct integer sextics for a rational scene, clearing denominators independently."""
     p1 = scene.rays_1
     p2 = scene.rays_2
 
@@ -213,10 +194,7 @@ def build_kruppa_system(scene: RationalStereoScene) -> KruppaSystem:
 def verify_resultant_decomposition_mod_p(
     sys: KruppaSystem, p: int = 1000003
 ) -> dict[str, int]:
-    """Compute the exact degree-36 resultant of A and B over GF(p) under a generic linear
-    projection. For the two test scenes the named extraneous factors contribute
-    26 degrees and the residual factors (key "genuine") contribute 10.
-    """
+    """The “genuine” tally counts residual degrees after removing known extraneous factors."""
     u1, u2, u3 = sys.u
     S = Matrix([[1, 2, 3], [1, 5, 7], [2, 3, 11]])
     S_inv = S.inv()

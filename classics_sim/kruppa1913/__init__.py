@@ -1,5 +1,3 @@
-"""Exact algebraic reproduction of Erwin Kruppa's 1913 five-point relative pose paper."""
-
 from .scene import RationalStereoScene, cayley_rotation, default_scene
 from .sextics import (
     KruppaSystem,

@@ -1,5 +1,3 @@
-"""Exact rational calibrated five-point stereo scenes over Q."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -10,7 +8,6 @@ from sympy import Matrix, Rational
 
 
 def skew(v: Sequence[Rational | int]) -> Matrix:
-    """Return the 3x3 skew-symmetric cross-product matrix [v]_x."""
     x, y, z = (Rational(c) for c in v)
     return Matrix([
         [0, -z, y],
@@ -20,7 +17,6 @@ def skew(v: Sequence[Rational | int]) -> Matrix:
 
 
 def cayley_rotation(s: Sequence[Rational | int]) -> Matrix:
-    """Return R = (I - S)^(-1) (I + S), with S v = s × v and X₂ = R X₁ + t."""
     S = skew(s)
     I = sp.eye(3)
     R = (I - S).inv() * (I + S)
@@ -30,7 +26,7 @@ def cayley_rotation(s: Sequence[Rational | int]) -> Matrix:
 
 @dataclass(frozen=True)
 class RationalStereoScene:
-    """Two calibrated cameras (K = K' = I) observing five generic rational 3D points."""
+    """Calibrated views with K₁ = K₂ = I and X₂ = R X₁ + t."""
 
     R: Matrix
     t: Matrix
@@ -38,32 +34,26 @@ class RationalStereoScene:
 
     @property
     def rays_1(self) -> tuple[Matrix, ...]:
-        """Homogeneous normalized image rays in view 1 (Cam 1 at origin, R = I)."""
         return self.points_3d
 
     @property
     def rays_2(self) -> tuple[Matrix, ...]:
-        """Homogeneous normalized image rays in view 2 (x2 = R X + t)."""
         return tuple(self.R * X + self.t for X in self.points_3d)
 
     @property
     def epipole_1_cam(self) -> Matrix:
-        """True epipole in view 1 (image of camera 2 center -R^T t)."""
         return -self.R.T * self.t
 
     @property
     def epipole_2_cam(self) -> Matrix:
-        """True epipole in view 2 (image of camera 1 center 0)."""
         return self.t
 
     @property
     def essential_true(self) -> Matrix:
-        """Ground-truth essential matrix E = [t]_x R (satisfying x2^T E x1 = 0)."""
         return skew([self.t[0], self.t[1], self.t[2]]) * self.R
 
 
 def default_scene() -> RationalStereoScene:
-    """A generic rational five-point stereo configuration with small denominators."""
     R = cayley_rotation([Rational(1, 2), Rational(-1, 5), Rational(1, 3)])
     t = Matrix([Rational(1), Rational(-1), Rational(2)])
     Xs = (

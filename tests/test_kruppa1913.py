@@ -1,5 +1,3 @@
-"""Four-layer exact algebraic & cross-validation test suite for Kruppa (1913)."""
-
 from dataclasses import replace
 
 from sympy import Matrix, Poly, Rational, eye
@@ -17,7 +15,6 @@ from classics_sim.kruppa1913 import (
 
 
 def test_layer1_universal_tangency_at_c():
-    """The unscaled equations vanish at c and their gradients sum to zero."""
     res = prove_universal_tangency_at_c()
     assert res["A_at_c"] == 0
     assert res["B_at_c"] == 0
@@ -26,14 +23,12 @@ def test_layer1_universal_tangency_at_c():
 
 
 def test_default_cayley_direction():
-    # S v = s × v for s = (1/2, -1/5, 1/3), independently of scene.skew.
+    # Keep this sign check independent of skew().
     S = Matrix([[0, -10, -6], [10, 0, -15], [6, 15, 0]]) / 30
     assert (eye(3) - S) * default_scene().R == eye(3) + S
 
 
 def test_layer2_exact_rational_ground_truth():
-    """Layer 2: Exact rational ground-truth epipole satisfies Sigma (Eq. 7) and
-    both Kruppa sextics A = 0, B = 0 with exact 0/1 residual."""
     scene = default_scene()
     sys = build_kruppa_system(scene)
 
@@ -59,9 +54,6 @@ def test_tangency_requires_a_nonzero_quadratic_difference():
 
 
 def test_layer3_exact_bezout_36_equals_26_plus_10():
-    """Layer 3: Exact degree-36 resultant decomposition over GF(p) verifies
-    36 = (3 + 3 + 2) + (4 + 4 + 4) + 6 + 10 = 26 extraneous + 10 genuine,
-    pinpointing multiplicity 2 (not 1) at c = (0,0,1) across two distinct generic scenes."""
     scenes = [
         default_scene(),
         RationalStereoScene(
@@ -83,7 +75,7 @@ def test_layer3_exact_bezout_36_equals_26_plus_10():
         assert tally["bezout_total"] == 36
         assert tally["a"] == 3
         assert tally["b"] == 3
-        assert tally["c"] == 2  # Kruppa counted 1 here, missing the shared tangent!
+        assert tally["c"] == 2
         assert tally["d_bar"] == 4
         assert tally["e_bar"] == 4
         assert tally["p_bar"] == 4
@@ -94,7 +86,6 @@ def test_layer3_exact_bezout_36_equals_26_plus_10():
 
 
 def test_layer4_numerical_epipole_substitution():
-    """Check ten separated epipoles numerically against the sextics and the known pose."""
     scene = default_scene()
     sys = build_kruppa_system(scene)
     assert verify_bijection_with_kruppa is cross_check_epipoles
