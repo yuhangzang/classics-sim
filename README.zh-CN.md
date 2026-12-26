@@ -1,11 +1,11 @@
-<h1 align="center">经典算法与仿真</h1>
+<h1 align="center">算法代码复现</h1>
 
 <p align="center">
   <a href="./README.md">English</a> · <strong>简体中文</strong>
 </p>
 
 <p align="center">
-  <img src="assets/cover.svg" alt="经典算法与仿真" width="480">
+  <img src="assets/cover.svg" alt="算法代码复现" width="480">
 </p>
 
 用 Python 复现经典著作中的数学方法和计算过程。
