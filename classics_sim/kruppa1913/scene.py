@@ -20,7 +20,7 @@ def skew(v: Sequence[Rational | int]) -> Matrix:
 
 
 def cayley_rotation(s: Sequence[Rational | int]) -> Matrix:
-    """Construct an exact rational proper rotation matrix R in SO(3, Q) via Cayley's transform."""
+    """Return R = (I - S)^(-1) (I + S), with S v = s × v and X₂ = R X₁ + t."""
     S = skew(s)
     I = sp.eye(3)
     R = (I - S).inv() * (I + S)

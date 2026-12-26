@@ -42,8 +42,8 @@ def prove_universal_tangency_at_c() -> dict[str, sp.Expr]:
     """Symbolically prove that for ALL parameters, Kruppa's sextics A and B satisfy
     A(c) = B(c) = 0 and grad A(c) + grad B(c) = 0 at c = (0, 0, 1).
 
-    Hence A and B always share the same tangent line at c, giving intersection
-    multiplicity I(c; A, B) >= 2 (rather than Kruppa's 1).
+    For the unscaled equations this is a first-order identity. At an isolated
+    intersection of smooth branches it gives multiplicity at least two.
     """
     u1, u2, u3 = symbols("u1 u2 u3")
     d12, d13, d23, d1, d2, d3 = symbols("d12 d13 d23 d1 d2 d3")
@@ -120,9 +120,32 @@ class KruppaSystem:
         sub = {self.u[0]: u_pt[0], self.u[1]: u_pt[1], self.u[2]: u_pt[2]}
         return self.A.as_expr().subs(sub), self.B.as_expr().subs(sub)
 
+    def has_simple_tangency_at_c(self) -> bool:
+        """Check for two smooth branches with intersection multiplicity exactly two.
+
+        In the chart u3=1, cancel the proportional linear terms, then test the
+        quadratic term on the common tangent. This works even when clearing
+        denominators has scaled the two sextics by different factors.
+        """
+        x, y, z = self.u
+        a, b = (Poly(f.as_expr().subs(z, 1), x, y) for f in (self.A, self.B))
+        if a.TC() or b.TC():
+            return False
+        ax, ay = a.coeff_monomial(x), a.coeff_monomial(y)
+        bx, by = b.coeff_monomial(x), b.coeff_monomial(y)
+        if not (ax or ay) or not (bx or by) or ax * by != ay * bx:
+            return False
+        # Use a nonzero component of each gradient as its scale.
+        diff = bx * a - ax * b if ax else by * a - ay * b
+        return (
+            ay**2 * diff.coeff_monomial(x**2)
+            - ay * ax * diff.coeff_monomial(x * y)
+            + ax**2 * diff.coeff_monomial(y**2)
+        ) != 0
+
 
 def build_kruppa_system(scene: RationalStereoScene) -> KruppaSystem:
-    """Construct Kruppa's exact homogeneous sextics A, B in Z[u1, u2, u3] for a rational scene."""
+    """Construct integer sextics for a rational scene, clearing denominators independently."""
     p1 = scene.rays_1
     p2 = scene.rays_2
 
@@ -191,9 +214,8 @@ def verify_resultant_decomposition_mod_p(
     sys: KruppaSystem, p: int = 1000003
 ) -> dict[str, int]:
     """Compute the exact degree-36 resultant of A and B over GF(p) under a generic linear
-    projection and tally every Bézout intersection multiplicity:
-        a (3) + b (3) + c (2!) + d_bar (4) + e_bar (4) + p_bar (4) + conic_C_other (6) = 26,
-        leaving exactly 10 genuine solutions!
+    projection. For the two test scenes the named extraneous factors contribute
+    26 degrees and the residual factors (key "genuine") contribute 10.
     """
     u1, u2, u3 = sys.u
     S = Matrix([[1, 2, 3], [1, 5, 7], [2, 3, 11]])

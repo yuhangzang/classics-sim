@@ -7,7 +7,7 @@ from .sextics import (
     prove_universal_tangency_at_c,
     verify_resultant_decomposition_mod_p,
 )
-from .essential import solve_essential_matrix_10, verify_bijection_with_kruppa
+from .essential import cross_check_epipoles, solve_essential_matrix_10, verify_bijection_with_kruppa
 
 __all__ = [
     "RationalStereoScene",
@@ -18,5 +18,6 @@ __all__ = [
     "prove_universal_tangency_at_c",
     "verify_resultant_decomposition_mod_p",
     "solve_essential_matrix_10",
+    "cross_check_epipoles",
     "verify_bijection_with_kruppa",
 ]

@@ -1,5 +1,5 @@
 """Independent modern 5-point essential-matrix solver (Demazure 1988 / Nistér 2004)
-and exact 1-to-1 cross-check against Kruppa's 1913 sextics A = 0, B = 0.
+and numerical substitution into Kruppa's 1913 sextics A = 0, B = 0.
 """
 
 from __future__ import annotations
@@ -149,12 +149,13 @@ def solve_essential_matrix_10(scene: RationalStereoScene) -> list[np.ndarray]:
     return solutions
 
 
-def verify_bijection_with_kruppa(
+def cross_check_epipoles(
     scene: RationalStereoScene, sys: KruppaSystem
 ) -> dict[str, float | int]:
-    """Verify that all 10 complex epipoles from the independent modern essential-matrix solver
-    satisfy Kruppa's 1913 sextics A(u) = 0 and B(u) = 0 (and are pairwise distinct, non-extraneous,
-    including the exact ground-truth epipole).
+    """Report sextic residuals, projective separation and error against the known pose.
+
+    This one-way numerical check neither enumerates Kruppa's residual intersections
+    nor rules out extraneous intersections.
     """
     Es = solve_essential_matrix_10(scene)
     H1_inv = np.array(sys.H1.inv().tolist(), dtype=np.complex128)
@@ -174,11 +175,15 @@ def verify_bijection_with_kruppa(
         _, _, Vh = np.linalg.svd(Ek)
         e1_cam = Vh[-1].conj()
         o1 = H1_inv @ e1_cam
+        if not np.isfinite(o1).all() or (o1 == 0).any():
+            raise ValueError("Epipole outside the reciprocal coordinate chart")
         u_pt = np.array([1.0 / o1[0], 1.0 / o1[1], 1.0 / o1[2]], dtype=np.complex128)
         u_pt = u_pt / np.linalg.norm(u_pt)
         epipoles_u.append(u_pt)
         valA = abs(complex(A_fn(u_pt[0], u_pt[1], u_pt[2]))) / A_scale
         valB = abs(complex(B_fn(u_pt[0], u_pt[1], u_pt[2]))) / B_scale
+        if not np.isfinite([valA, valB]).all():
+            raise ValueError("Non-finite sextic residual")
         max_A_rel = max(max_A_rel, valA)
         max_B_rel = max(max_B_rel, valB)
 
@@ -203,3 +208,7 @@ def verify_bijection_with_kruppa(
         "min_pairwise_proj_sep": float(min_pair_dist),
         "ground_truth_match_err": gt_dist,
     }
+
+
+# Compatibility for callers of the original numerical report.
+verify_bijection_with_kruppa = cross_check_epipoles
