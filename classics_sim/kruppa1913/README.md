@@ -27,7 +27,7 @@ Tests can show that the code is consistent. They cannot show that it follows the
 | K8 | [36 − 25 = 11](https://yuhangzang.github.io/zh/translations/kruppa-1913/intersections/) | Of the 36 intersections, 25 are not solutions and 11 remain. | `verify_resultant_decomposition_mod_p` | `test_layer3_exact_bezout_36_equals_26_plus_10` | **Corrects the paper.** 36 − 26 = 10, for two scenes, computed modulo one prime. |
 | K9 | [the remaining points](https://yuhangzang.github.io/zh/translations/kruppa-1913/intersections/) | The remaining intersections are the epipoles that solve the problem. | `solve_essential_matrix_10` | `test_ten_modern_epipoles_are_not_excluded_points`, `test_layer4_numerical_epipole_substitution`, `test_layer2_exact_rational_ground_truth` | Numerical, two scenes. Ten distinct epipoles from an independent solver lie on both curves and away from the excluded points. |
 
-For K1–K5, the tests prove polynomial identities, which hold for all values of the symbols. The geometric meaning needs the conditions in the last column. Kruppa speaks of the general case and does not list them.
+For K1–K5, the tests prove polynomial identities, which hold for all values of the symbols. The geometric meaning needs the conditions in the last column. They are part of what Kruppa calls the general case, where no side of any equation is zero, infinite or indeterminate.
 
 K6, K8 and K9 are checked only in the two scenes.
 
