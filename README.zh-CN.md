@@ -25,4 +25,4 @@ python -m pip install -e ".[dev]"
 python -m pytest -v
 ```
 
-[译丛](https://yuhangzang.github.io/zh/translations/) · [经典定理的 Lean 4 形式化](https://github.com/yuhangzang/classics-lean4/blob/main/README.zh-CN.md)
+[译丛](https://yuhangzang.github.io/zh/translations/) · [定理形式化](https://github.com/yuhangzang/classics-lean4/blob/main/README.zh-CN.md)
